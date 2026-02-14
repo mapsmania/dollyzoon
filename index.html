@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MapLibre FOV Controller</title>
+
+<link href="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.css" rel="stylesheet"/>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: system-ui, sans-serif;
+    background: #0b0b0b;
+  }
+
+  #map {
+    position: absolute;
+    inset: 0;
+  }
+
+  .control-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(20,20,20,0.85);
+    backdrop-filter: blur(8px);
+    padding: 14px 16px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    width: 220px;
+  }
+
+  .control-panel h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+
+  .value {
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .hint {
+    font-size: 11px;
+    opacity: .7;
+    margin-top: 6px;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="control-panel">
+  <h3>Field of View: <span class="value" id="fov-value">37°</span></h3>
+
+  <input
+    id="fov-slider"
+    type="range"
+    min="20"
+    max="80"
+    step="1"
+    value="37"
+  />
+
+  <div class="hint">
+    Narrow = telephoto<br>
+    Wide = dramatic perspective
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@latest/dist/maplibre-gl.js"></script>
+
+<script>
+const map = new maplibregl.Map({
+  style: 'https://tiles.openfreemap.org/styles/liberty',
+  center: [-73.9855, 40.7580],
+  zoom: 16,
+  container: 'map',
+  pitch: 60,
+  bearing: 30,
+  antialias: true
+});
+
+// Wait for map load before setting FOV
+map.on('load', () => {
+
+  // Default MapLibre FOV
+  map.setVerticalFieldOfView(36.87);
+
+});
+
+const slider = document.getElementById('fov-slider');
+const value = document.getElementById('fov-value');
+
+slider.addEventListener('input', () => {
+
+  const fov = Number(slider.value);
+
+  value.textContent = fov + "°";
+
+  // Official public API
+  map.setVerticalFieldOfView(fov);
+
+});
+</script>
+
+</body>
+</html>
